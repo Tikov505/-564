@@ -1,0 +1,570 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TIGRAN AUTO — Автосалон</title>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+<!-- ШАПКА -->
+
+<header>
+    <div class="logo">TIGRAN AUTO</div>
+
+    <nav>
+        <ul id="nav-menu">
+            <li class="nav-link"><a href="#home">Главная</a></li>
+            <li class="nav-link"><a href="#catalog">Каталог</a></li>
+            <li class="nav-link"><a href="#application">Заявка</a></li>
+        </ul>
+    </nav>
+</header>
+
+<!-- ГЛАВНЫЙ ЭКРАН -->
+
+<section class="hero" id="home">
+    <h2>НЕМЕЦКОЕ СОВЕРШЕНСТВО</h2>
+
+    <p>
+        Автомобили премиум-класса
+        для тех, кто выбирает лучшее
+    </p>
+
+    <a href="#catalog" class="main-button">
+        Выбрать автомобиль
+    </a>
+</section>
+
+<!-- КАТАЛОГ -->
+
+<section class="catalog" id="catalog">
+    <h2 class="section-title reveal">
+        КАТАЛОГ АВТОМОБИЛЕЙ
+    </h2>
+
+    <div class="cars" id="cars"></div>
+</section>
+
+<!-- ПОЛНОЭКРАННАЯ КАРТОЧКА -->
+
+<section class="details" id="details">
+
+    <div class="details-header">
+        <h3>TIGRAN AUTO</h3>
+
+        <button class="close-button" onclick="closeCar()">
+            ×
+        </button>
+    </div>
+
+    <div class="details-content">
+
+        <div class="details-title">
+            <h2 id="detailName"></h2>
+            <p id="detailShort"></p>
+        </div>
+
+        <div class="gallery">
+
+            <img id="mainPhoto" class="gallery-main" src="" alt="Автомобиль" onclick="openLightbox()">
+
+            <button class="gallery-arrow gallery-prev"
+                    onclick="changeDetailPhoto(-1)">‹</button>
+
+            <button class="gallery-arrow gallery-next"
+                    onclick="changeDetailPhoto(1)">›</button>
+
+        </div>
+
+        <div class="thumbnails" id="thumbnails"></div>
+
+        <div class="car-description">
+
+            <div class="description-text">
+                <h3>Об автомобиле</h3>
+                <p id="detailDescription"></p>
+
+                <div class="details-price" id="detailPrice"></div>
+
+                <button class="details-action"
+                        onclick="makeRequest()">
+                    Оформить заявку
+                </button>
+            </div>
+
+            <div class="specifications">
+                <h3>Характеристики</h3>
+                <div id="specifications"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ФОРМА ЗАЯВКИ -->
+
+<section class="application" id="application">
+
+    <h2>ОСТАВИТЬ ЗАЯВКУ</h2>
+
+    <p>Заполните форму, и наш менеджер свяжется с вами</p>
+
+    <form id="myForm">
+
+        <input type="text"
+               id="name"
+               placeholder="Ваше имя"
+               required>
+
+        <input type="tel"
+               id="phone"
+               placeholder="Ваш телефон"
+               required>
+
+        <select id="carSelect" required>
+            <option value="">Выберите автомобиль</option>
+        </select>
+
+        <button type="submit">
+            Отправить заявку
+        </button>
+
+    </form>
+
+</section>
+
+<!-- ПОДВАЛ -->
+
+<footer>
+    <h3>TIGRAN AUTO</h3>
+    <p>© Все права защищены, сайт не обижать</p>
+</footer>
+
+
+
+<div class="photo-lightbox" id="photoLightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" onclick="event.stopPropagation(); closeLightbox()">×</button>
+    <button class="lightbox-arrow lightbox-prev"
+            onclick="event.stopPropagation(); changeDetailPhoto(-1)">‹</button>
+    <img id="lightboxPhoto" src="" alt="Фото автомобиля"
+         onclick="event.stopPropagation()">
+    <button class="lightbox-arrow lightbox-next"
+            onclick="event.stopPropagation(); changeDetailPhoto(1)">›</button>
+</div>
+
+<script>
+
+/* ДАННЫЕ АВТОМОБИЛЕЙ */
+
+const cars = [
+
+{
+    name: "BMW X5",
+    short: "3.0 л • Дизель • Автомат • Полный привод",
+    price: "16 200 000 ₽",
+    engine: "3.0 л",
+    fuel: "Бензин",
+    power: "286 л.с.",
+    gearbox: "Автомат",
+    drive: "Полный",
+    year: "2026",
+    body: "Кроссовер",
+    color: "Чёрный",
+    description: "BMW X5 G05 в цвете Black Sapphire Metallic — просторный премиальный внедорожник с дизельным двигателем 3.0 мощностью 286 л. с. и полным приводом xDrive. Автомобиль отличается хорошей тягой, уверенным разгоном и комфортом на дальних расстояниях. В салоне сочетаются качественные материалы, современные цифровые дисплеи и продуманная эргономика. X5 отлично подойдёт как для повседневных поездок, так и для семейных путешествий.",
+    photos: [
+        "https://photo.auto.ru/photo/get-autoru-vos/19851294/Yi4LDinQATMk3Ndu2vZw_wnnuScrHTQeOrxBQabLq2YUHHzZJ1sGcnoe6fesURgRT5U-38T3v0G2t6ew1g0t9jKQETN3fLdMpr0fqYpt8b0OXS47CEFjst2DOYLZWzkzrIg0pBHtlMrejKOkMVNKcEdBUMZQ_mdQNAgpYkqrCH98cy0/1200x900n",
+        "https://photo.auto.ru/photo/get-autoru-vos/20997557/BI-waKH3glykWxHQ7kFDp1NGOFNl5Qp2Ad76SMPONNVwkWbkU88m7zwg7WQd2hKtBHy7G1nrHBprg_7MOKIPQNEUow_yUso33969LDtUAfXVTwKVZaUCusmp6w5mrfdi0bMRnTbvZq26k-MSYYJsV9AKHTODduK6R6F2oIVCx9ve26Q/1200x900n",
+        "https://photo.auto.ru/photo/get-autoru-vos/18141476/Ry-T5OCVvwuxG2ZlhDoVOLUzAOgM8fcDtb6z4EoAaHOC2Nt7FhK80eOKMAFy0PeWYRruOTBPfZ5i9fwBho27LwErst098ERw3VocUXuK50EjkuPVR9xBIid4GB3LCfGc9HqOauGa1H_lxL-pOgKWsiHvb-uO4LeWj0e1Ym-guoZZkno/1200x900n",
+        "https://photo.auto.ru/photo/get-autoru-vos/17683531/6AjDT1XooCLVljxIMl2wepivksnAUDmtzF42HfChM0fAIQv1bVk1BgZ9xjS8NaBiRtS6W0LHahOO0oShb4tf8jzOehWOusQxJao2ry2u1zTQ9RGVOIkoiIbFGIzHVt3f3_-QJerhpjWev2k-Qx_Q-Z4dR_7cpGKo6w4G3wLo8mk7QUs/1200x900n",
+        "https://photo.auto.ru/photo/get-autoru-vos/20694092/ywjCgd1HdW_1e49Jwt3YGIqDTKen_TmBUppQvhubOh3CpWZpqhre55Wo14knq9ERyRAwz0UsUmmNzmQiHLDvH6lUdjJ1w9um5qaSJmZOeQXWTVO4mofzte85B97RYoegtmJKGZYiD4wO0Gj7a0Bx_2sfypvLB5EzeklSA0iLhRhjgnE/1200x900n",
+        "https://photo.auto.ru/photo/get-autoru-vos/18989329/WHl491T5O0Iqtfr7NziJLT0_fHv9qQyeoiP7e3hycN9vxkZwrBT0Wh9PJZ8BW5K2Dq7flLlLR4CjUbyPQ6lEiWpzjnt3vmPz9NGn5nEEL0QRqrYGbkX_oCTg_Sk5n6mWKaAWD6oXzGtwOFUQxEA_BvSXAW0UWlvAy4olIDLCfe1W1SA/1200x900n"
+    ]
+},
+
+{
+    name: "Mercedes-Benz GLE",
+    short: "3.0 л • Дизель • Автомат • Полный привод",
+    price: "17 500 000 ₽",
+    engine: "3.0 л",
+    fuel: "Дизель",
+    power: "367 л.с.",
+    gearbox: "Автомат",
+    drive: "Полный",
+    year: "2026",
+    body: "Кроссовер",
+    color: "Белый",
+    description: "Mercedes-Benz GLE в цвете Polar White — премиальный внедорожник с дизельным двигателем 3.0 мощностью 367 л. с. и системой полного привода 4MATIC. Он хорошо подходит для спокойной езды по городу и продолжительных поездок по трассе. Просторный салон, современная мультимедийная система MBUX и высокий уровень комфорта делают GLE отличным выбором для тех, кто ценит удобство и качество исполнения.",
+    photos: [
+        "https://photo.auto.ru/photo/get-autoru-vos/20849947/uH8CBJcUoWZJDXclny1CRdNiMlqvTsMqVFziEzyKkrLN3eR6ITObTIJe8hLGrZ8fma0gVSClzxQxAC6qtymtVH3DuYbVtH3HmWOFYLqkF61YhSQah38cocb530NihliIcAWYphg1B5tvZ8H8FnrJUOTGBQambMRJlyxxKmsdtCi3KKI/1200x900n",
+        "https://photo.auto.ru/photo/get-autoru-vos/11300251/-bs0Eb1MQfN7rxLs0YO1FTB7OtTirLrAFqndS0mG6hDWzJTAi0jUPvGPvu4EDdIIU4syFhI0l_Z-PdxXjQQYgI1WsiNm-XSw8WwH2-9jiknZ26M9QscytX8LxoRrOfVhQTXnJ54i9HnwpanMJT0Brgwa7PPX-pzN3DPNDRq6NQVSkl8/1200x900n",
+        "https://photo.auto.ru/photo/get-autoru-vos/20035467/gigwFsp2kh7t7mQjZRQ1lmkmTXe5IFQH4KPAf44xpxONftKNOMGPLIT1x1toO4EtjD_tab_xvRAEVDHu_AVumaHvLJChJs0Am38HpL48Hl_XZZRb3mnmiDHN-Raoln8UKkt6gO1d-esD2RmhIGovw2mhvFTG0X4pQeX_I1Rr5iw2y74/1200x900n",
+        "https://photo.auto.ru/photo/get-autoru-vos/18008089/LqX4GYJD5QE6YhJ1OrRNOs5cjhjXX1afbAGTqcIX3_iMz7afprkAKSehqhk5fxl1ntQvUU1RH5tJ1wpN1yiURKri7PDP35KhrrlFKfSvpK2vKcxBbYTxMJ6ArKjMsy-w8l3J_2hYu8Df0TOmRnO1mIoio_ayOGyxopCf50_WQpugZmw/1200x900n",
+        "https://photo.auto.ru/photo/get-autoru-vos/20055049/Ow7yu-f7cf_NK_VqxzUMKs0mMhoJ1UAhOA1c-6TiS1fcywX9C6g-bTGMK8rc3Vc2DFdnFZ__sf5dCvd7We_VH-EZ9vJTGLuDLdAcgnh_YROoe15R4DhZMDMoorIxb0mtSz71UlS7oR221zL7u_2GeIscrh20XeO0N_PkbsFmxTKUMZ8/1200x900n",
+        "https://photo.auto.ru/photo/get-autoru-vos/13922065/KOzTqcGyaRSA_VIVVdW5N3qLz0c86J8k9dvoG36T8V7qppDiJmfhxoTtaldjvjjhfgh7Q6pVVhyyvzpBBcW4TBnkcfFrL6gZeDgYhDQEEHKmgkl7H5IeSusnO_Z2omuSb1WllE3gQLtJVc-Cvc7rmBeWn_tsgz8DzEEv2nFSgehBowg/1200x900n"
+    ]
+},
+
+{
+    name: "Audi Q8",
+    short: "3.0 л • Бензин • Автомат • Полный привод",
+    price: "16 800 000 ₽",
+    engine: "3.0 л",
+    fuel: "Дизель",
+    power: "249 л.с.",
+    gearbox: "Автомат",
+    drive: "Полный",
+    year: "2026",
+    body: "Кроссовер",
+    color: "Чёрный",
+    description: "Audi Q8 в цвете Mythos Black Metallic — стильный премиальный внедорожник с дизельным двигателем V6 объёмом 3.0 литра мощностью 249 л. с. и полным приводом quattro. Автомобиль сочетает хорошую динамику с комфортом большого SUV. В салоне установлены цифровая приборная панель, мультимедийная система MMI и качественные материалы отделки. Q8 подойдёт тем, кому нравится спортивный дизайн и современные технологии Audi.",
+    photos: [
+        "https://avatars.avto.ru/get-autoru-vos/2163155/a5891703a7d9e6b0874446e02782e9ca/1200x900n",
+        "https://avatars.avto.ru/get-autoru-vos/20223974/00bd1c0c0928ce8986bff0825a52b74c/1200x900n",
+        "https://avatars.avto.ru/get-autoru-vos/20939166/2871103381c0a5c1b3beddcdd40efa38/1200x900n",
+        "https://avatars.avto.ru/get-autoru-vos/17712067/bbb58b0eb8234c78374f384b0816c24c/1200x900n",
+        "https://avatars.avto.ru/get-autoru-vos/19785726/0a6879db2a4b5486556eb72a46683393/1200x900n",
+        "https://avatars.avto.ru/get-autoru-vos/2049647/66b12a8cd5a4cb07750b39e9582b4cf7/1200x900n"
+    ]
+},
+
+{
+    name: "Porsche Cayenne",
+    short: "3.0 л • Бензин • Автомат • Полный привод",
+    price: "15 540 000 ₽",
+    engine: "3.0 л",
+    fuel: "Бензин",
+    power: "353 л.с.",
+    gearbox: "Автомат",
+    drive: "Полный",
+    year: "2025",
+    body: "Кроссовер",
+    color: "Чёрный",
+    description: "Porsche Cayenne в цвете Chromite Black Metallic — спортивный внедорожник с бензиновым двигателем V6 3.0 мощностью 353 л. с. Он отличается хорошей динамикой, точной управляемостью и уверенным поведением на дороге. Салон выполнен с вниманием к деталям: качественная отделка, современные дисплеи и удобная посадка. Cayenne отлично подойдёт тем, кто хочет получить спортивный характер автомобиля без отказа от комфорта.",
+    photos: [
+        "https://photo.auto.ru/photo/get-autoru-vos/20849947/WgL0GraLWOTccBBriX4Vq25jLaj8jJM3-eCyQ6tr3ikfn6BYz-WQWGatCOe4PVqX7gSjFEvGviX-W5OoNYZAJT-qMUBssgb8E1Vb3MiBOWoQTkvUk83uTNcQJmSfPnLZDCgMp987cVo8WlD77Xo_BrpqtuGeZ7U-4dhyYnzQp5uY6g/1200x900n",
+        "https://photo.auto.ru/photo/get-autoru-vos/20829654/0HeNgFTQMpLMX6RnTeHrg9e8rAbY5RCA-0PPllCr7yvD6abrquU_QqBKKY-tylWXndpOAtg9D1pz_c2TK_82WSyHfxzEp5jOzhluG4Y1LEOAYYmfHY6s4LLf3jhvCLhUIIMyZirIrSUHx24ftJ62yMY8lKBMjsZ3CwGZjbDCUXAwVQ/1200x900n",
+        "https://photo.auto.ru/photo/get-autoru-vos/2027711/Wg3lXgwfFUM_fG7jserme3n7JyikhJ_dV-uSHCI-o9HIOSLdlGMJduJeJGqq9k0L7jz9dPyYmczHtSayPOHkEoYOroEzDGNGPDCMKV1m1Im9QL70iMrLmpidz5zAk7kBenMTDGiEerqVhfgwyCeoCo1Yskp3mi79ETJZkT3DGOyymg/1200x900n",
+        "https://photo.auto.ru/photo/get-autoru-vos/2072862/z7rDsYpCB1wqxvfctzSXNtKQJtjDVjscIZS4IXQ2MWrN2EFAAex7Bd8XjIjWwwy9xQTa8jEhtC7oVKpOmVy_tq3_mG0o99CWQ1l2kylwmM7wOJWGIv8VU1GvwL3m98E-2GIlAn0hTHv7ZEePw_gSaqnFuZnIGqCE3AFEiNnf1dOIww/1200x900n",
+        "https://photo.auto.ru/photo/get-autoru-vos/4290540/Q1h2Gl0Vhzx4SVaKfc5d06d_fOqOWLwAB-qxVDjkZQhuxPFbzmnCScN0yxTD3yC7TL_i2NDEWORQ2rrXGAN39uvHLvas6sSklJblVESO1x95JVARGfikfFW2XyekNcUz4k61979b2_44Sw4H6byI90r9WAtK4Sb6s8tz5FDANMsEOQ/1200x900n",
+        "https://photo.auto.ru/photo/get-autoru-vos/16908002/QSyFJVcc10r7aHsrPTujLbVbV8q_j477gD3cQApI-bODpC3Pc-XQ5jIeKOlWAtWXbzi99OjGrMkjiZhj3VDXCxXjT50Cnj0q9JOlkoYGoicHnKCeJ8mR10CKBK14PVvrWLZq5c0wY7-TSA_nejDzKRjeQiGCe-r_l5VrTIbSa7t5Og/1200x900n"
+    ]
+},
+
+{
+    name: "Volkswagen Touareg",
+    short: "3.0 л • Дизель • Автомат • Полный привод",
+    price: "9 500 000 ₽",
+    engine: "2.0 л",
+    fuel: "Бензин",
+    power: "245 л.с.",
+    gearbox: "Автомат",
+    drive: "Полный",
+    year: "2026",
+    body: "Кроссовер",
+    color: "Чёрный",
+    description: "Volkswagen Touareg в цвете Grenadilla Black Metallic — просторный немецкий внедорожник с бензиновым двигателем 2.0 TSI мощностью 245 л. с. и полным приводом 4MOTION. Автомобиль хорошо подходит для города, загородных поездок и путешествий. В салоне предусмотрены современные цифровые системы, удобные сиденья и качественные материалы отделки. Touareg станет практичным выбором для тех, кому нужен комфортный и вместительный автомобиль на каждый день.",
+    photos: [
+        "https://avatars.avto.ru/get-autoru-vos/20102415/57001c3a8504e32a816844fa8b34214e/1200x900n",
+        "https://avatars.avto.ru/get-autoru-vos/4706517/31c56482f895aa3b4507e26ee30d742f/1200x900n",
+        "https://avatars.avto.ru/get-autoru-vos/15256414/776f56cc508a3693233e231f7e656b99/1200x900n",
+        "https://avatars.avto.ru/get-autoru-vos/20740510/38cde60a2cf3b4a0f708d78a5cfcf1e0/1200x900n",
+        "https://avatars.avto.ru/get-autoru-vos/17489926/c78f56c7dc6482b62188154910445567/1200x900n",
+        "https://avatars.avto.ru/get-autoru-vos/20784906/3b295b139dd53fb54334fb6a625adad8/1200x900n"
+    ]
+},
+
+{
+    name: "BMW M5",
+    short: "4.4 л • Бензин • Автомат • Полный привод",
+    price: "15 000 000 ₽",
+    engine: "4.4 л",
+    fuel: "Бензин",
+    power: "727 л.с.",
+    gearbox: "Автомат",
+    drive: "Полный",
+    year: "2025",
+    body: "Седан",
+    description: "BMW M5 G90 в цвете Black Sapphire Metallic — мощный спортивный седан с гибридной силовой установкой на базе двигателя V8 4.4 TwinPower Turbo. Суммарная мощность составляет 727 л. с., а разгон до 100 км/ч занимает всего 3,5 секунды. Агрессивный внешний вид, спортивный салон, полный привод M xDrive и передовые технологии делают M5 автомобилем, который одинаково хорошо подходит для повседневных поездок и динамичной езды.",
+    photos: [
+        "https://avatars.avto.ru/get-autoru-vos/20394542/65ce1d78dcd9da77bba00d0e5ec96acf/1200x900n",
+        "https://avatars.avto.ru/get-autoru-vos/20346480/29c29305781c966a996362ac0c520c5f/1200x900n",
+        "https://avatars.avto.ru/get-autoru-vos/20346480/15cf3d383c847644df8de8a67bb67a40/1200x900n",
+        "https://avatars.avto.ru/get-autoru-vos/20444157/00c607fde7ef3349f3ee65678f9ceef5/1200x900n",
+        "https://avatars.avto.ru/get-autoru-vos/5235035/192c3117ca0b9bb61d17078a1a6a3bab/1200x900n",
+        "https://avatars.avto.ru/get-autoru-vos/17973062/bf78a0d589f1571a1570777a4cef66dc/1200x900n"
+    ]
+}
+
+];
+
+
+/* СОЗДАНИЕ КАРТОЧЕК */
+
+const carsContainer = document.getElementById("cars");
+const carSelect = document.getElementById("carSelect");
+
+cars.forEach((car, index) => {
+
+    carsContainer.innerHTML += `
+        <div class="car reveal" onclick="openCar(${index})">
+
+            <div class="car-photo">
+                <img src="${car.photos[0]}" alt="${car.name}" loading="lazy">
+            </div>
+
+            <div class="car-info">
+
+                <h3>${car.name}</h3>
+
+		<div class="car-year">${car.year}</div>
+
+                <p>${car.short}</p>
+
+                <div class="car-price">${car.price}</div>
+
+                <button class="car-button"
+                        onclick="event.stopPropagation(); openCar(${index})">
+                    Подробнее
+                </button>
+
+            </div>
+        </div>
+    `;
+
+    carSelect.innerHTML += `
+        <option value="${car.name}">${car.name}</option>
+    `;
+
+});
+
+
+/* ОТКРЫТИЕ КАРТОЧКИ */
+
+let currentCar = 0;
+let currentPhoto = 0;
+
+const details = document.getElementById("details");
+
+function openCar(index) {
+
+    currentCar = index;
+    currentPhoto = 0;
+
+    let car = cars[currentCar];
+
+    document.getElementById("detailName").textContent = car.name;
+    document.getElementById("detailShort").textContent = car.short;
+    document.getElementById("detailDescription").textContent = car.description;
+    document.getElementById("detailPrice").textContent = car.price;
+
+    document.getElementById("specifications").innerHTML = `
+        <div class="spec-row"><span>Двигатель</span><span>${car.engine}</span></div>
+        <div class="spec-row"><span>Топливо</span><span>${car.fuel}</span></div>
+        <div class="spec-row"><span>Мощность</span><span>${car.power}</span></div>
+        <div class="spec-row"><span>Коробка</span><span>${car.gearbox}</span></div>
+        <div class="spec-row"><span>Привод</span><span>${car.drive}</span></div>
+        <div class="spec-row"><span>Год выпуска</span><span>${car.year}</span></div>
+        <div class="spec-row"><span>Кузов</span><span>${car.body}</span></div>
+    `;
+
+    showPhoto();
+
+    details.classList.add("active");
+    document.body.classList.add("modal-open");
+
+    details.scrollTop = 0;
+
+}
+
+
+/* ПОКАЗ ФОТОГРАФИИ И МИНИАТЮР */
+
+function showPhoto() {
+
+    let car = cars[currentCar];
+
+    document.getElementById("mainPhoto").src =
+        car.photos[currentPhoto];
+
+    const lightbox = document.getElementById("photoLightbox");
+    if (lightbox.classList.contains("active")) {
+        document.getElementById("lightboxPhoto").src =
+            car.photos[currentPhoto];
+    }
+
+    let thumbnails = document.getElementById("thumbnails");
+
+    thumbnails.innerHTML = "";
+
+    car.photos.forEach((photo, index) => {
+
+        thumbnails.innerHTML += `
+            <button class="thumbnail ${index === currentPhoto ? 'active' : ''}"
+                    onclick="selectPhoto(${index})">
+
+                <img src="${photo}" alt="Фото ${index + 1}" loading="lazy">
+
+            </button>
+        `;
+
+    });
+
+}
+
+
+/* ВЫБОР ФОТО */
+
+function selectPhoto(index) {
+
+    currentPhoto = index;
+    showPhoto();
+
+}
+
+
+/* СЛЕДУЮЩАЯ И ПРЕДЫДУЩАЯ ФОТОГРАФИЯ */
+
+function changeDetailPhoto(direction) {
+
+    let car = cars[currentCar];
+
+    currentPhoto += direction;
+
+    if (currentPhoto >= car.photos.length) {
+        currentPhoto = 0;
+    }
+
+    if (currentPhoto < 0) {
+        currentPhoto = car.photos.length - 1;
+    }
+
+    showPhoto();
+
+}
+
+
+/* ПОЛНОЭКРАННЫЙ ПРОСМОТР ФОТО */
+
+function openLightbox() {
+    const car = cars[currentCar];
+
+    document.getElementById("lightboxPhoto").src =
+        car.photos[currentPhoto];
+
+    document.getElementById("photoLightbox").classList.add("active");
+}
+
+function closeLightbox() {
+    document.getElementById("photoLightbox").classList.remove("active");
+}
+
+
+/* ЗАКРЫТИЕ КАРТОЧКИ */
+
+function closeCar() {
+
+    details.classList.remove("active");
+    document.body.classList.remove("modal-open");
+
+}
+
+
+/* ПЕРЕХОД К ЗАЯВКЕ */
+
+function makeRequest() {
+
+    carSelect.value = cars[currentCar].name;
+
+    closeCar();
+
+    document.getElementById("application").scrollIntoView({
+        behavior: "smooth"
+    });
+
+}
+
+
+/* ЗАКРЫТИЕ ПО ESCAPE */
+
+document.addEventListener("keydown", function(event) {
+
+    if (event.key === "Escape") {
+        if (document.getElementById("photoLightbox").classList.contains("active")) {
+            closeLightbox();
+        } else {
+            closeCar();
+        }
+    }
+
+    if (details.classList.contains("active")) {
+
+        if (event.key === "ArrowRight") {
+            changeDetailPhoto(1);
+        }
+
+        if (event.key === "ArrowLeft") {
+            changeDetailPhoto(-1);
+        }
+
+    }
+
+});
+
+
+/* ОТПРАВКА ЗАЯВКИ */
+
+document.getElementById("myForm").addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    let name = document.getElementById("name").value;
+    let car = carSelect.value;
+
+    alert("Спасибо, " + name + "! Ваша заявка на " + car + " принята.");
+
+    this.reset();
+
+});
+
+
+/* АНИМАЦИЯ ПОЯВЛЕНИЯ ПРИ ПРОКРУТКЕ */
+
+const observer = new IntersectionObserver((entries) => {
+
+    entries.forEach(entry => {
+
+        if (entry.isIntersecting) {
+
+            entry.target.classList.add("visible");
+
+            observer.unobserve(entry.target);
+
+        }
+
+    });
+
+}, {
+    threshold: 0.1
+});
+
+function observeElements() {
+
+    document.querySelectorAll(".reveal:not(.visible)").forEach(element => {
+        observer.observe(element);
+    });
+
+}
+
+observeElements();
+
+</script>
+
+</body>
+</html>
